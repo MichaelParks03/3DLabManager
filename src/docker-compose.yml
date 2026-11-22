@@ -1,7 +1,7 @@
 x-backend-env: &backend-env
-  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-  COOKIE_SECURE: ${COOKIE_SECURE}
-  SESSION_TTL_DAYS: ${SESSION_TTL_DAYS}
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-lab_manager}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-lab_manager}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
 
 services:
   db:
@@ -9,11 +9,11 @@ services:
     container_name: postgres_db
     restart: always
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-lab_manager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-lab_manager}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -58,7 +58,7 @@ services:
     container_name: react_nginx
     restart: always
     ports:
-      - "80:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:80"
     depends_on:
       backend:
         condition: service_healthy

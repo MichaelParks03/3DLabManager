@@ -7,9 +7,19 @@ FastAPI service backed by Postgres, managed with uv. The API is served under `/a
 - [uv](https://docs.astral.sh/uv/), which must be on PATH because the pre-commit hooks call it
 - Docker
 
-## First-time setup
+## Run the full stack in Docker
 
-The compose `db` needs `src/.env`, so copy `src/.env.example` to `src/.env` first. Its credentials match `backend/.env.example`. Then run from `src/backend`:
+From the `src` directory, build and start the database, run migrations, and launch the backend and frontend:
+
+```bash
+docker compose up --build -d
+```
+
+The local defaults need no `.env` files, `uv sync`, or `npm install`. Open the frontend at `http://localhost:3000`; the API docs are at `http://localhost:3000/api/docs`. The database is exposed to host tools on port `5433` to avoid conflicts with a local PostgreSQL server. Override the host ports with `FRONTEND_PORT` and `POSTGRES_PORT` if needed.
+
+## Run the backend on the host
+
+For backend development outside Docker, start the Compose database and run the API locally. The Compose defaults work without `src/.env`; copy the backend example for its local database URL, then run from `src/backend`:
 
 ```bash
 uv sync
